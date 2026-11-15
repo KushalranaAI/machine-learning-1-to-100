@@ -1,4 +1,7 @@
+import "@fontsource-variable/inter";
+import "@fontsource-variable/jetbrains-mono";
 import "./globals.css";
+import "./design/base.css";
 import "katex/dist/katex.min.css";
 import "highlight.js/styles/github-dark-dimmed.css";
 import type { Metadata, Viewport } from "next";
@@ -8,16 +11,16 @@ import { getNav } from "@/lib/navdata";
 import { THEME_SCRIPT } from "@/lib/theme-script";
 
 export const metadata: Metadata = {
-  title: { default: "Machine Learning 1 → 100", template: "%s · ML 1 → 100" },
-  description: "Learn classical machine learning from the math up - interactively, on your own machine.",
+  title: { default: "ML 1 → 100 · Kushal Rana", template: "%s · ML 1 → 100" },
+  description: "Learn machine learning by building it: every classical algorithm derived, written from scratch and run on real data. Part of Learn in Public.",
   authors: [{ name: "Kushal Rana", url: "https://kushalranaai.github.io/" }],
   creator: "Kushal Rana",
 };
 
 export const viewport: Viewport = {
   themeColor: [
-    { media: "(prefers-color-scheme: light)", color: "#f7f7fb" },
-    { media: "(prefers-color-scheme: dark)", color: "#0c0e16" },
+    { media: "(prefers-color-scheme: light)", color: "#0a0c10" },
+    { media: "(prefers-color-scheme: dark)", color: "#0a0c10" },
   ],
 };
 

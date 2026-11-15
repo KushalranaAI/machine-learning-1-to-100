@@ -15,6 +15,57 @@ const PIPELINE = `flowchart LR
   G -->|not good enough| D
   G --> H[Deploy & monitor]`;
 
+/** A tiny animated learning pipeline, the course in one picture: data flows through features into two models. */
+function HeroDiagram() {
+  const wires = [
+    "M86,130 C120,130 120,130 150,130",
+    "M206,130 C236,130 236,70 270,70",
+    "M206,130 C236,130 236,190 270,190",
+    "M326,70 C356,70 356,100 390,112",
+    "M326,190 C356,190 356,160 390,148",
+  ];
+  const nodes: { x: number; y: number; icon: IconName; label: string; kind: string; util?: number }[] = [
+    { x: 30, y: 104, icon: "database", label: "Data", kind: "var(--muted)" },
+    { x: 150, y: 104, icon: "sliders", label: "Features", kind: "var(--ai)" },
+    { x: 270, y: 44, icon: "branch", label: "Trees", kind: "var(--info)", util: 0.62 },
+    { x: 270, y: 164, icon: "network", label: "Network", kind: "var(--accent)", util: 0.74 },
+    { x: 390, y: 104, icon: "target", label: "Evaluate", kind: "var(--hot)", util: 0.88 },
+  ];
+  return (
+    <div className="hero-visual" aria-hidden="true">
+      <svg viewBox="0 0 470 260" className="hero-svg">
+        {wires.map((d, i) => (
+          <g key={i}>
+            <path d={d} className="hero-wire" />
+            {[0, 1, 2].map((k) => (
+              <circle key={k} r="3" className="hero-dot">
+                <animateMotion dur="1.8s" repeatCount="indefinite" begin={`${-k * 0.6 - i * 0.2}s`} path={d} />
+              </circle>
+            ))}
+          </g>
+        ))}
+      </svg>
+      {nodes.map((n, i) => (
+        <div key={i} className="hero-node" style={{ left: `${(n.x / 470) * 100}%`, top: `${(n.y / 340) * 100}%` }}>
+          <span className="kind-icon" style={{ "--kind": n.kind } as React.CSSProperties}><Icon name={n.icon} size={14} /></span>
+          <span>{n.label}</span>
+          {n.util !== undefined && (
+            <i className="hero-util"><b style={{ width: `${n.util * 100}%`, background: n.util > 0.8 ? "var(--accent)" : "var(--good)" }} /></i>
+          )}
+        </div>
+      ))}
+      <div className="hero-metrics">
+        <span><small>Accuracy</small><b className="good">97.4%</b></span>
+        <span><small>Loss</small><b>0.083</b></span>
+        <span><small>Epoch</small><b>42 / 50</b></span>
+      </div>
+    </div>
+  );
+}
+
+/** The interactive visualisers in the lab (components/widgets: one file each). */
+const VISUALISERS = 16;
+
 function Stat({ icon, label, value, hint }: { icon: IconName; label: string; value: string; hint?: string }) {
   return (
     <div className="stat-card card">
@@ -50,40 +101,101 @@ export default function Dashboard({ nav }: { nav: Nav }) {
   const started = done.length > 0 || !!p.last;
   const pct = total ? done.length / total : 0;
 
+  // projects you have started but not finished, for "Pick up where you left off"
+  const openProjects = nav.projects
+    .map((pr) => ({ pr, steps: Array.from({ length: pr.steps }).filter((_, i) => p.done[`project/${pr.slug}/${i}`]).length }))
+    .filter(({ pr, steps }) => !p.done[projectId(pr.slug)] && (steps > 0 || !!p.visited[projectId(pr.slug)]))
+    .slice(0, 2);
+  const nextLesson = resume ?? first ?? null;
+
   return (
     <div className="dashboard">
-      <section className="hero card">
-        <div className="hero-text">
-          <span className="eyebrow">{started ? "Welcome back" : "Hands-on machine learning"}</span>
-          <h1>{started ? (pct >= 1 ? "You finished the course." : "Pick up where you left off.") : "Learn machine learning by building it."}</h1>
+      <section className="hero">
+        <div className="hero-copy">
+          <p className="eyebrow">{started ? "Welcome back" : "Open source · runs locally · from the maths up"}</p>
+          <h1>
+            {started ? (pct >= 1 ? <>You finished the <em>whole course</em>.</> : <>Pick up where you <em>left off</em>.</>) : <>Learn machine learning by <em>building</em> it.</>}
+          </h1>
           <p className="lead">
             {started
-              ? `${done.length} of ${total} lessons done. ${s.current > 1 ? `${s.current}-day streak - keep it going.` : "A little every day beats a lot once."}`
-              : "Every classical algorithm from its math, in plain Python and C++, with interactive visuals, runnable code and an AI tutor that knows the page you're on."}
+              ? `${done.length} of ${total} lessons done. ${s.current > 1 ? `${s.current}-day streak, keep it going.` : "A little every day beats a lot once."}`
+              : "Every classical algorithm derived from its maths, written from scratch in Python, explored in interactive visuals and run on real data."}
           </p>
-          <div className="hero-actions">
+          <div className="row gap">
             {resume ? (
-              <Link href={resume.href} className="btn primary lg"><Icon name="play" size={18} /> Continue: {resume.title}</Link>
+              <Link href={resume.href} className="btn primary big"><Icon name="play" size={18} /> Continue: {resume.title}</Link>
             ) : first ? (
-              <Link href={first.href} className="btn primary lg"><Icon name="play" size={18} /> {started ? "Next lesson" : "Start with"}: {first.title}</Link>
+              <Link href={first.href} className="btn primary big"><Icon name="play" size={18} /> {started ? "Next lesson" : "Start learning"}</Link>
             ) : null}
-            <Link href="/map" className="btn lg"><Icon name="map" size={18} /> Which algorithm do I need?</Link>
+            <Link href="/map" className="btn big"><Icon name="map" size={18} /> Which algorithm do I need?</Link>
           </div>
+          <p className="hero-stats">
+            <span><b>{nav.sections.length}</b> parts</span>
+            <span><b>{total}</b> lessons</span>
+            <span><b>{VISUALISERS}</b> visualisers</span>
+            <span><b>{nav.projects.length}</b> projects</span>
+          </p>
         </div>
-        <div className="hero-ring">
-          <Ring value={pct} size={150} stroke={12}>
-            <span className="ring-big">{Math.round(pct * 100)}<small>%</small></span>
-          </Ring>
-          <span className="muted small">{done.length} / {total} lessons</span>
+        <HeroDiagram />
+      </section>
+
+      {started && (nextLesson || openProjects.length > 0) && (
+        <section className="resume">
+          <h2 className="section-title">Pick up where you left off</h2>
+          <div className="resume-row">
+            {nextLesson && (
+              <Link href={nextLesson.href} className="resume-card">
+                <span className="resume-icon"><Icon name="book" size={18} /></span>
+                <span className="grow">
+                  <small>{resume ? "Continue lesson" : "Next lesson"}</small>
+                  <b>{nextLesson.title}</b>
+                  <span className="meter"><span style={{ width: `${pct * 100}%` }} /></span>
+                </span>
+                <Icon name="arrow-right" size={18} className="muted" />
+              </Link>
+            )}
+            {openProjects.map(({ pr, steps }) => (
+              <Link key={pr.slug} href={`/projects/${pr.slug}`} className="resume-card">
+                <span className="resume-icon"><Icon name="rocket" size={18} /></span>
+                <span className="grow">
+                  <small>Project · step {Math.min(steps + 1, pr.steps)} of {pr.steps}</small>
+                  <b>{pr.title}</b>
+                  <span className="meter"><span style={{ width: `${pr.steps ? (steps / pr.steps) * 100 : 0}%` }} /></span>
+                </span>
+                <Icon name="arrow-right" size={18} className="muted" />
+              </Link>
+            ))}
+          </div>
+        </section>
+      )}
+
+      <section>
+        <h2 className="section-title">Four ways in</h2>
+        <div className="entry-grid">
+          {[
+            { href: first?.href ?? "/", icon: "route" as const, title: "Follow the path", text: "Thirteen parts in order, from the maths to reinforcement learning." },
+            { href: "/lab", icon: "flask" as const, title: "Play in the lab", text: "Drag points and sliders until the maths behind an algorithm feels obvious." },
+            { href: "/map", icon: "map" as const, title: "Choose an algorithm", text: "Start from your task and data, compare the options, open the lesson." },
+            { href: "/projects", icon: "rocket" as const, title: "Build a project", text: "Five end-to-end projects on real datasets, from house prices to MNIST." },
+          ].map((e) => (
+            <Link key={e.title} href={e.href} className="card entry">
+              <span className="entry-icon"><Icon name={e.icon} size={20} /></span>
+              <h3>{e.title}</h3>
+              <p>{e.text}</p>
+              <span className="entry-go">Open <Icon name="arrow-right" size={14} /></span>
+            </Link>
+          ))}
         </div>
       </section>
 
-      <section className="stats" aria-label="Your stats">
-        <Stat icon="circle-check" label="Lessons completed" value={`${done.length}`} />
-        <Stat icon="clock" label="Time invested" value={minutes >= 60 ? `${(minutes / 60).toFixed(1)} h` : `${minutes} min`} />
-        <Stat icon="flame" label="Day streak" value={`${s.current}`} hint={s.longest > s.current ? `Best: ${s.longest}` : undefined} />
-        <Stat icon="rocket" label="Projects finished" value={`${projectsDone} / ${nav.projects.length}`} />
-      </section>
+      {started && (
+        <section className="stats" aria-label="Your stats">
+          <Stat icon="circle-check" label="Lessons completed" value={`${done.length} / ${total}`} />
+          <Stat icon="clock" label="Time invested" value={minutes >= 60 ? `${(minutes / 60).toFixed(1)} h` : `${minutes} min`} />
+          <Stat icon="flame" label="Day streak" value={`${s.current}`} hint={s.longest > s.current ? `Best: ${s.longest}` : undefined} />
+          <Stat icon="rocket" label="Projects finished" value={`${projectsDone} / ${nav.projects.length}`} />
+        </section>
+      )}
 
       {!ready && (
         <section className="ai-promo card">
@@ -140,7 +252,7 @@ export default function Dashboard({ nav }: { nav: Nav }) {
       </section>
 
       <section>
-        <div className="section-head"><h2>Build real things</h2><Link href="/projects" className="small">All projects <Icon name="arrow-right" size={14} /></Link></div>
+        <div className="section-head"><h2>Build real things</h2><Link href="/projects" className="small">All {nav.projects.length} projects <Icon name="arrow-right" size={14} /></Link></div>
         <div className="grid">
           {nav.projects.map((pr) => {
             const stepsDone = Array.from({ length: pr.steps }).filter((_, i) => p.done[`project/${pr.slug}/${i}`]).length;
@@ -161,26 +273,29 @@ export default function Dashboard({ nav }: { nav: Nav }) {
       </section>
 
       <section>
-        <div className="section-head"><h2>How to learn here</h2></div>
-        <ol className="how">
+        <h2 className="section-title">How every lesson works</h2>
+        <div className="how-grid">
           {[
-            { icon: "book" as const, t: "Read", d: "Each lesson opens with why it matters, then the intuition and full derivation." },
-            { icon: "sliders" as const, t: "Play", d: "Drag points and sliders in the interactive visuals until the math feels obvious." },
-            { icon: "code" as const, t: "Read the code", d: "See the exact from-scratch implementation and run it on your machine." },
-            { icon: "target" as const, t: "Test yourself", d: "Generate a quiz from the lesson with your AI tutor, and keep notes in your own words." },
-          ].map((x) => (
-            <li key={x.t} className="card">
-              <span className="stat-icon"><Icon name={x.icon} size={18} /></span>
+            { icon: "sigma" as const, t: "Derive it", d: "Why it matters, the intuition, then the maths worked through step by step." },
+            { icon: "sliders" as const, t: "Play with it", d: "Drag points and sliders in a visual that runs the real algorithm." },
+            { icon: "code" as const, t: "Build it", d: "Read the from-scratch NumPy code, then run it on your machine." },
+            { icon: "target" as const, t: "Check it", d: "Quiz yourself, compare with scikit-learn and keep notes in your own words." },
+          ].map((x, i) => (
+            <div key={x.t} className="how-step">
+              <span className="how-num">{i + 1}</span>
+              <Icon name={x.icon} size={18} className="how-icon" />
               <b>{x.t}</b>
-              <span className="muted small">{x.d}</span>
-            </li>
+              <p>{x.d}</p>
+            </div>
           ))}
-        </ol>
+        </div>
         <details className="pipeline">
           <summary>The machine-learning workflow you will master <Icon name="chevron-down" size={14} /></summary>
           <Mermaid chart={PIPELINE} />
         </details>
       </section>
+
+      <kr-next-roadmap current="ml" className="family-next" />
     </div>
   );
 }

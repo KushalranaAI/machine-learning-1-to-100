@@ -1,5 +1,8 @@
 import { BRAND } from "@/lib/brand";
 
+/** The Learn in Public hub: every roadmap in the family, in the recommended order (same URL as FAMILY.hub in app/design/roadmaps.js). */
+const FAMILY_HUB = "https://kushalranaai.github.io/learn-in-public/";
+
 // Small filled brand marks (24px grid), drawn here so no icon package is needed.
 const MARKS: Record<string, React.ReactNode> = {
   portfolio: <path d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20Zm6.900 9h-3.100a15.700 15.700 0 0 0-1.200-5.300A8 8 0 0 1 18.900 11ZM12 4c.800 1 1.700 3.200 1.900 7h-3.800C10.300 7.200 11.200 5 12 4ZM9.400 5.700A15.700 15.700 0 0 0 8.200 11H5.100a8 8 0 0 1 4.300-5.300ZM5.100 13h3.100c.1 1.900.5 3.700 1.200 5.300A8 8 0 0 1 5.100 13Zm6.900 7c-.8-1-1.700-3.200-1.900-7h3.800c-.2 3.800-1.100 6-1.900 7Zm2.600-1.700c.700-1.600 1.100-3.400 1.200-5.300h3.100a8 8 0 0 1-4.300 5.300Z" />,
@@ -9,25 +12,21 @@ const MARKS: Record<string, React.ReactNode> = {
   medium: <path d="M3.500 6.800C3.500 4.700 5.200 3 7.300 3h9.400c2.100 0 3.800 1.700 3.800 3.800v10.400c0 2.100-1.700 3.800-3.800 3.800H7.300c-2.100 0-3.800-1.700-3.800-3.800V6.800Zm4.400 2.600v5.300c0 .6-.4.900-.9.700V9.900l1.600 2.800 1.600-2.800v4.600c0 .5.300.7.700.700H8.400c.600 0 1-.2 1-.9V9.400h-1.500Zm7.200-.4c-1.200 0-2 1.200-2 2.800s.9 2.800 2 2.800 2-1.200 2-2.800-.9-2.800-2-2.800Zm3.300.1c-.4 0-.7 1.100-.7 2.700s.3 2.700.7 2.700.7-1.100.7-2.700-.3-2.700-.7-2.700Z" />,
 };
 
-/** The four profile links as small icon buttons. Opens in a new tab. */
-export function SocialLinks({ size = 16 }: { size?: number }) {
+/** The credit strip at the bottom of every page: small, quiet, and out of the way of the content (same as the other apps). */
+export default function Credit() {
   return (
-    <span className="social-links">
-      {BRAND.links.map((l) => (
-        <a key={l.id} href={l.href} target="_blank" rel="noopener noreferrer me" aria-label={`${BRAND.name} on ${l.label}`} title={l.label}>
-          <svg width={size} height={size} viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" focusable="false">{MARKS[l.id]}</svg>
-        </a>
-      ))}
-    </span>
-  );
-}
-
-/** "Built by Kushal Rana" + links, kept small and out of the way. */
-export default function BuiltBy({ className = "" }: { className?: string }) {
-  return (
-    <div className={`built-by ${className}`}>
-      <span>Built by <a href={BRAND.links[0].href} target="_blank" rel="noopener noreferrer me"><b>{BRAND.name}</b></a></span>
-      <SocialLinks />
-    </div>
+    <footer className="credit">
+      <span className="credit-text">
+        <span className="credit-wide">Built by </span><a href={BRAND.links[0].href} target="_blank" rel="noopener noreferrer me">{BRAND.name}</a>
+        {" · "}<span className="credit-wide">Part of </span><a href={FAMILY_HUB} title="Learn in Public: every roadmap by Kushal Rana">Learn in Public</a>
+      </span>
+      <nav className="credit-links" aria-label={`${BRAND.name} on the web`}>
+        {BRAND.links.map((l) => (
+          <a key={l.id} href={l.href} target="_blank" rel="noopener noreferrer me" title={`${BRAND.name} on ${l.label}`} aria-label={`${BRAND.name} on ${l.label}`}>
+            <svg viewBox="0 0 24 24" width="14" height="14" fill="currentColor" aria-hidden="true" focusable="false">{MARKS[l.id]}</svg>
+          </a>
+        ))}
+      </nav>
+    </footer>
   );
 }

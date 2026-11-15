@@ -8,6 +8,10 @@
 networks and reinforcement learning. Every algorithm is derived mathematically and implemented from scratch.
 It ships with an interactive local web app and 5 end-to-end projects on real datasets.**
 
+ML 1 → 100 is part of **[Learn in Public](https://kushalranaai.github.io/learn-in-public/)**, a family of free roadmaps
+by the same author, from your first program to production AI. Take it after the programming foundations; LLM 1 → 100
+and RAG in 30 Days come next.
+
 - **58 lessons in 13 parts.** Each lesson has the background, why you need it, use cases, the maths, a workflow
   diagram, the from-scratch code, pros and cons, and a runnable demo.
 - **`mlscratch/`** is a NumPy-only ML library you can read line by line: about 3,500 lines and 60+ algorithms, all
@@ -52,6 +56,12 @@ model). It can't run the Python scripts or offer Azure OpenAI; for those, run th
 
 ### Using the app
 
+- **One family, one design.** The app shares its look with System Learn, LLM 1 → 100, RAG in 30 Days and AI Engineer
+  Path: dark by default with a light toggle (top bar), one emerald accent, Inter and JetBrains Mono. The top bar has the
+  main sections, search, progress, the theme toggle and the AI tutor; the course outline sits beside lessons and
+  projects. **Roadmaps** in the top bar lists every Learn in Public roadmap, marks this one and the one to take next,
+  and shows your progress in each. The shared files live in `web/app/design/` (`tokens.css`, `base.css`, `roadmaps.js`);
+  don't edit them here: change them in the Learn in Public hub and copy them across.
 - **Guided lessons.** Each lesson is a short journey: Overview → Learn → Workflow → Interact → Code → Run → Practice → Notes.
   Mark lessons complete, keep notes, and pick up where you left off from the dashboard. **My progress** shows your streak,
   activity and milestones, and can export or import a backup.
@@ -159,12 +169,13 @@ projects/         5 projects: README.md (guide) + download_data.py + analysis/tr
 mlscratch/        the from-scratch NumPy library used by every lesson and project
 cpp/              C++17 header-only implementations, examples, tests (CMake)
 web/              Next.js app: renders the course, interactive widgets, runs scripts locally
+web/app/design/   shared Learn in Public design files (tokens, base components, the roadmap switcher)
 data/             small bundled datasets (iris, a deliberately messy customer table)
 tests/            pytest suite
 ```
 
 ## How to study
-1. Follow the parts in order (the roadmap page shows your progress), or jump in via the **Algorithm map**.
+1. Follow the parts in order (the home page and **My progress** show how far you are), or jump in via the **Algorithm map**.
 2. For each lesson: read it, play with its widget, run the demo, then open the **Code** tab and trace the maths in the implementation.
 3. After parts 06, 09 and 11, do the matching projects. Then do their "Extend it" exercises on a dataset you care about.
 

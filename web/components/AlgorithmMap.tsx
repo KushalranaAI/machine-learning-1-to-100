@@ -11,7 +11,7 @@ const TASKS: (Task | "All")[] = ["All", "Regression", "Classification", "Cluster
 
 function Meter({ n, label }: { n: number; label: string }) {
   return (
-    <span className="meter" role="img" aria-label={`${label}: ${n} of 3`}>
+    <span className="algo-meter" role="img" aria-label={`${label}: ${n} of 3`}>
       {[1, 2, 3].map((i) => <i key={i} className={i <= n ? "on" : ""} />)}
     </span>
   );
