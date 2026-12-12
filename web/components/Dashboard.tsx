@@ -1,11 +1,13 @@
 "use client";
 import Link from "next/link";
-import { useMemo } from "react";
+import { useEffect, useMemo, useRef } from "react";
+import type { Place } from "@/app/design/world.js";
 import { type Nav, allLessons, projectId } from "@/lib/nav";
 import { streak, useProgress } from "@/lib/progress";
 import { useConnection } from "@/lib/ai/settings";
 import { useAI } from "./ai/AIProvider";
 import Mermaid from "./Mermaid";
+import { BASE, SLASH } from "./Nav";
 import Icon, { type IconName, sectionIcon } from "./ui/Icon";
 import Ring from "./ui/Ring";
 
@@ -108,6 +110,25 @@ export default function Dashboard({ nav }: { nav: Nav }) {
     .slice(0, 2);
   const nextLesson = resume ?? first ?? null;
 
+  // The world map: one stop per part, lit as its lessons are finished. Pip stands on the part holding the next unfinished lesson.
+  const places = useMemo<Place[]>(
+    () => nav.sections.map((s) => ({ id: s.slug, title: s.title, href: `${BASE}/learn/${s.slug}${SLASH}`, done: s.lessons.filter((l) => p.done[`${s.slug}/${l.slug}`]).length, total: Math.max(1, s.lessons.length) })),
+    [nav, p.done],
+  );
+  const world = useRef<HTMLElement & { places: Place[] }>(null);
+  const here = first?.section;
+  useEffect(() => {
+    // Wait for the element (Family.tsx loads it after hydration): a property set earlier would hide its own `places` setter.
+    // `here` is set as an attribute by hand: once drawn, the element has a `here` property and React would write to that instead.
+    void customElements.whenDefined("kr-world").then(() => {
+      const el = world.current;
+      if (!el) return;
+      if (here) el.setAttribute("here", here);
+      else el.removeAttribute("here");
+      el.places = places;
+    });
+  }, [places, here]);
+
   return (
     <div className="dashboard">
       <section className="hero">
@@ -138,6 +159,13 @@ export default function Dashboard({ nav }: { nav: Nav }) {
         </div>
         <HeroDiagram />
       </section>
+
+      <kr-world
+        ref={world}
+        current="ml"
+        resume-href={first ? `${BASE}${first.href}${SLASH}` : undefined}
+        resume-label={first?.title}
+      />
 
       {started && (nextLesson || openProjects.length > 0) && (
         <section className="resume">

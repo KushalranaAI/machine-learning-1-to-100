@@ -13,6 +13,7 @@ import Quiz from "./lesson/Quiz";
 import Toc from "./lesson/Toc";
 import Markdown from "./Markdown";
 import Mermaid from "./Mermaid";
+import { BASE, SLASH } from "./Nav";
 import MarkComplete from "./progress/MarkComplete";
 import RunPanel from "./RunPanel";
 import Icon, { type IconName } from "./ui/Icon";
@@ -28,6 +29,7 @@ type Props = {
   summary: string;
   overview: React.ReactNode;
   body: string;
+  recall: { cues: string[]; qa: [string, string][] }; // what the recall card checks against (cuesFromMarkdown, on the server)
   workflow: string;
   widgets: string[];
   code: Snippet[];
@@ -37,7 +39,7 @@ type Props = {
 
 const prettify = (id: string) => id.replace(/-/g, " ").replace(/^./, (c) => c.toUpperCase());
 
-export default function LessonView({ id, href, title, sectionTitle, summary, overview, body, workflow, widgets, code, demo, next }: Props) {
+export default function LessonView({ id, href, title, sectionTitle, summary, overview, body, recall, workflow, widgets, code, demo, next }: Props) {
   const steps = useMemo(
     () =>
       [
@@ -149,7 +151,21 @@ export default function LessonView({ id, href, title, sectionTitle, summary, ove
 
         {step === "learn" && (
           <div className="with-toc">
-            <div id="lesson-learn" className="learn-col"><Markdown>{body}</Markdown></div>
+            <div id="lesson-learn" className="learn-col">
+              <kr-guide className="kr-announce" name="pip" say="Read this one so you can explain it. At the end I'll ask you to tell it back to me, before you see the key points." />
+              <Markdown>{body}</Markdown>
+              <kr-recall
+                world="ml"
+                lesson-id={id}
+                title={title}
+                href={`${BASE}${href}${SLASH}`}
+                // Set as attributes by hand: the element also has `cues` and `qa` properties, and React would write these JSON strings to them.
+                ref={(el: HTMLElement | null) => {
+                  el?.setAttribute("cues", JSON.stringify(recall.cues));
+                  el?.setAttribute("qa", JSON.stringify(recall.qa));
+                }}
+              />
+            </div>
             <Toc rootId="lesson-learn" />
           </div>
         )}
@@ -163,7 +179,7 @@ export default function LessonView({ id, href, title, sectionTitle, summary, ove
 
         {step === "interact" && (
           <div>
-            <p className="muted">Drag, slide and step through it. Each visual runs a real implementation in your browser.</p>
+            <kr-guide className="kr-host" name="dot" size={84}>Drag, slide and step through it. Each visual runs a real implementation in your browser.</kr-guide>
             {widgets.map((w) => {
               const Widget = WIDGETS[w];
               return (

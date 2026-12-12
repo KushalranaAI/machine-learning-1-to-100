@@ -7,6 +7,7 @@ import Markdown from "@/components/Markdown";
 import LessonStatus from "@/components/progress/LessonStatus";
 import Icon, { type IconName, sectionIcon } from "@/components/ui/Icon";
 import { flatLessons, getCode, getLesson, getProjects, getSections } from "@/lib/content";
+import { cuesFromMarkdown } from "@/app/design/world.js";
 
 export function generateStaticParams() {
   return flatLessons().map((l) => ({ section: l.section, topic: l.slug }));
@@ -113,6 +114,7 @@ export default async function LessonPage({ params }: { params: Promise<{ section
         summary={lesson.summary}
         overview={overview}
         body={lesson.body}
+        recall={cuesFromMarkdown(lesson.body)}
         workflow={lesson.workflow}
         widgets={lesson.widgets}
         code={code}
