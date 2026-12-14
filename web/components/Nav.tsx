@@ -33,6 +33,7 @@ export default function Nav({ nav, onMenu, hasOutline }: { nav: NavData; onMenu:
   const progress = useProgress();
   const s = streak(progress);
   const bar = useRef<HTMLDivElement>(null);
+  const strip = useRef<HTMLElement>(null);
 
   const items: Item[] = [
     { href: nav.sections[0] ? `/learn/${nav.sections[0].slug}` : "/", label: "Learn", icon: "book", match: (p) => p.startsWith("/learn") },
@@ -69,6 +70,19 @@ export default function Nav({ nav, onMenu, hasOutline }: { nav: NavData; onMenu:
     };
   }, [pathname]);
 
+  // phones: the section links scroll sideways in their own strip, so keep the current one in view
+  useEffect(() => {
+    const el = strip.current;
+    if (!el) return;
+    // runs again when the strip changes width: the switchers beside it take their size a moment after load
+    const ro = new ResizeObserver(() => {
+      const active = el.querySelector("a.active");
+      if (active) el.scrollLeft += active.getBoundingClientRect().left - el.getBoundingClientRect().left - 8;
+    });
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, [pathname]);
+
   return (
     <header className="nav">
       {hasOutline && (
@@ -79,7 +93,7 @@ export default function Nav({ nav, onMenu, hasOutline }: { nav: NavData; onMenu:
       <Link href="/" className="brand" aria-label="ML 1 → 100, home">
         <Logo /> <span className="brand-name">ML 1 → 100</span>
       </Link>
-      <nav aria-label="Main">
+      <nav aria-label="Main" ref={strip}>
         {items.map((it) => (
           <Link key={it.href} href={it.href} className={it.match(pathname) ? "active" : ""} aria-current={it.match(pathname) ? "page" : undefined} title={it.label}>
             <Icon name={it.icon} size={16} /> <span className="nav-label">{it.label}</span>

@@ -76,11 +76,12 @@ export default function LinearRegression() {
   return (
     <div className="widget">
       <h3>Least squares playground</h3>
-      <p className="muted" style={{ marginTop: 0 }}>Click to add points (shift-click to remove the nearest). The orange squares are the squared errors - least squares makes their <b>total area</b> as small as possible.</p>
+      <p className="muted" style={{ marginTop: 0 }}>Click or tap to add points. Undo point removes the last one; shift-click removes the nearest. The orange squares are the squared errors - least squares makes their <b>total area</b> as small as possible.</p>
       <div className="controls">
         <button className="btn primary" onClick={() => setRunning(!running)}>{running ? "⏸ Pause GD" : "▶ Train with gradient descent"}</button>
         <button className="btn" onClick={() => { setRunning(false); setModel(best); }}>Solve with normal equation</button>
         <button className="btn" onClick={() => { setRunning(false); setModel({ w: 0, b: 5 }); setLosses([]); }}>Reset line</button>
+        <button className="btn" disabled={!pts.length} onClick={() => setPts(pts.slice(0, -1))}>Undo point</button>
         <button className="btn" onClick={() => { setPts(initialPoints(Math.floor(Math.random() * 1e6))); setLosses([]); }}>New data</button>
         <label><input type="checkbox" checked={showSquares} onChange={(e) => setShowSquares(e.target.checked)} /> squares</label>
         <label>η = {lr.toFixed(4)} <input type="range" min={-4} max={-1} step={0.05} value={Math.log10(lr)} onChange={(e) => setLr(10 ** Number(e.target.value))} /></label>

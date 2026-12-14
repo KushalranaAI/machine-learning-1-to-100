@@ -40,6 +40,7 @@ export default function MapPage() {
         </p>
       </header>
       <h2 className="section-title">Decision chart</h2>
+      <p className="muted small map-swipe">Swipe the chart sideways to follow a branch. It starts on the left, half way down. Expand shows all of it.</p>
       <Mermaid chart={CHOOSER} />
       <p className="muted">
         Rules of thumb, not laws: always compare against a simple baseline with cross-validation (lesson 06). On tabular data, gradient boosting is usually the strongest single model, and logistic/linear regression is the one you can explain.
