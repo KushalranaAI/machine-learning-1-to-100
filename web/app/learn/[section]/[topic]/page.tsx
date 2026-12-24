@@ -18,9 +18,9 @@ export async function generateMetadata({ params }: { params: Promise<{ section: 
   return { title: getLesson(section, topic)?.title ?? "Lesson" };
 }
 
-function OverviewCard({ icon, title, wide, children }: { icon: IconName; title: string; wide?: boolean; children: React.ReactNode }) {
+function OverviewCard({ icon, title, children }: { icon: IconName; title: string; children: React.ReactNode }) {
   return (
-    <section className={`card overview-card ${wide ? "wide" : ""}`}>
+    <section className="card overview-card">
       <h4><Icon name={icon} size={16} /> {title}</h4>
       {children}
     </section>
@@ -48,43 +48,52 @@ export default async function LessonPage({ params }: { params: Promise<{ section
     return p ? <Link href={`/projects/${p.slug}`}>{p.title}</Link> : <Markdown>{ref}</Markdown>;
   };
 
-  const overview = (
-    <>
+  // The facts a reader wants before the text, as one compact block (they used to be a separate Overview step).
+  const facts = (lesson.why || lesson.prerequisites.length > 0 || lesson.where_used.length > 0) ? (
+    <dl id="overview" className="lesson-facts">
       {lesson.why && (
-        <OverviewCard icon="lightbulb" title="Why you need it" wide>
-          <Markdown>{lesson.why}</Markdown>
-        </OverviewCard>
+        <>
+          <dt>Why you need it</dt>
+          <dd><Markdown>{lesson.why}</Markdown></dd>
+        </>
       )}
+      {lesson.prerequisites.length > 0 && (
+        <>
+          <dt>Before this</dt>
+          <dd><ul>{lesson.prerequisites.map((p) => <li key={p}><Link href={`/learn/${p}`}>{lessonTitle(p)}</Link></li>)}</ul></dd>
+        </>
+      )}
+      {lesson.where_used.length > 0 && (
+        <>
+          <dt>Used in</dt>
+          <dd><ul>{lesson.where_used.map((u) => <li key={u}>{usedIn(u)}</li>)}</ul></dd>
+        </>
+      )}
+    </dl>
+  ) : null;
+
+  const more = (lesson.background || lesson.use_cases.length > 0 || lesson.pros.length > 0 || lesson.cons.length > 0) ? (
+    <>
       {lesson.background && (
         <OverviewCard icon="book" title="Where it comes from">
           <Markdown>{lesson.background}</Markdown>
         </OverviewCard>
       )}
       {lesson.use_cases.length > 0 && (
-        <OverviewCard icon="target" title="Real-world use cases">
+        <OverviewCard icon="target" title="Use cases">
           <ul>{lesson.use_cases.map((u) => <li key={u}>{u}</li>)}</ul>
         </OverviewCard>
       )}
       {(lesson.pros.length > 0 || lesson.cons.length > 0) && (
-        <OverviewCard icon="layers" title="Strengths & weaknesses">
+        <OverviewCard icon="layers" title="Strengths and weaknesses">
           <ul className="proscons">
             {lesson.pros.map((p) => <li key={p} className="pro"><Icon name="check" size={15} label="Strength" /> {p}</li>)}
             {lesson.cons.map((c) => <li key={c} className="con"><Icon name="alert" size={15} label="Weakness" /> {c}</li>)}
           </ul>
         </OverviewCard>
       )}
-      {lesson.prerequisites.length > 0 && (
-        <OverviewCard icon="route" title="Before this lesson">
-          <ul>{lesson.prerequisites.map((p) => <li key={p}><Link href={`/learn/${p}`}>{lessonTitle(p)}</Link></li>)}</ul>
-        </OverviewCard>
-      )}
-      {lesson.where_used.length > 0 && (
-        <OverviewCard icon="rocket" title="Used in this course">
-          <ul>{lesson.where_used.map((u) => <li key={u}>{usedIn(u)}</li>)}</ul>
-        </OverviewCard>
-      )}
     </>
-  );
+  ) : null;
 
   const id = `${section}/${topic}`;
   return (
@@ -97,7 +106,7 @@ export default async function LessonPage({ params }: { params: Promise<{ section
         <p className="lead">{lesson.summary}</p>
         <div className="meta-row">
           <span className={`pill ${lesson.level}`}>{lesson.level}</span>
-          <span className="pill"><Icon name="clock" size={13} /> {lesson.minutes} min</span>
+          <span className="pill"><Icon name="clock" size={13} /> {lesson.minutes} min read</span>
           {lesson.widgets.length > 0 && <span className="pill accent"><Icon name="sliders" size={13} /> {lesson.widgets.length} interactive</span>}
           {lesson.demo && <span className="pill"><Icon name="play" size={13} /> runnable demo</span>}
           <LessonStatus id={id} />
@@ -112,7 +121,8 @@ export default async function LessonPage({ params }: { params: Promise<{ section
         title={lesson.title}
         sectionTitle={sectionInfo.title}
         summary={lesson.summary}
-        overview={overview}
+        facts={facts}
+        more={more}
         body={lesson.body}
         recall={cuesFromMarkdown(lesson.body)}
         workflow={lesson.workflow}

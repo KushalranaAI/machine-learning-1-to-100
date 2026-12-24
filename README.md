@@ -1,4 +1,4 @@
-# Machine Learning 1 → 100
+# Kuna Learn · Machine Learning
 
 [![CI](https://github.com/KushalranaAI/machine-learning-1-to-100/actions/workflows/ci.yml/badge.svg)](https://github.com/KushalranaAI/machine-learning-1-to-100/actions/workflows/ci.yml)
 
@@ -8,9 +8,9 @@
 networks and reinforcement learning. Every algorithm is derived mathematically and implemented from scratch.
 It ships with an interactive local web app and 5 end-to-end projects on real datasets.**
 
-ML 1 → 100 is part of **[Learn in Public](https://kushalranaai.github.io/learn-in-public/)**, a family of free roadmaps
-by the same author, from your first program to production AI. Take it after the programming foundations; LLM 1 → 100
-and RAG in 30 Days come next.
+This is the Machine Learning path of **[Kuna Learn](https://kushalranaai.github.io/kuna-learn/)**, a family of free
+paths by the same author, from your first program to production AI. Take it after the programming foundations; the
+LLMs and RAG paths come next.
 
 - **58 lessons in 13 parts.** Each lesson has the background, why you need it, use cases, the maths, a workflow
   diagram, the from-scratch code, pros and cons, and a runnable demo.

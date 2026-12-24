@@ -1,7 +1,5 @@
+import { FAMILY } from "@/app/design/roadmaps.js";
 import { BRAND } from "@/lib/brand";
-
-/** The Learn in Public hub: every roadmap in the family, in the recommended order (same URL as FAMILY.hub in app/design/roadmaps.js). */
-const FAMILY_HUB = "https://kushalranaai.github.io/learn-in-public/";
 
 // Small filled brand marks (24px grid), drawn here so no icon package is needed.
 const MARKS: Record<string, React.ReactNode> = {
@@ -18,7 +16,7 @@ export default function Credit() {
     <footer className="credit">
       <span className="credit-text">
         <span className="credit-wide">Built by </span><a href={BRAND.links[0].href} target="_blank" rel="noopener noreferrer me">{BRAND.name}</a>
-        {" · "}<span className="credit-wide">Part of </span><a href={FAMILY_HUB} title="Learn in Public: every roadmap by Kushal Rana">Learn in Public</a>
+        {" · "}<span className="credit-wide">Part of </span><a href={FAMILY.hub} title={`${FAMILY.name}: every path by ${FAMILY.author}`}>{FAMILY.name}</a>
       </span>
       <nav className="credit-links" aria-label={`${BRAND.name} on the web`}>
         {BRAND.links.map((l) => (

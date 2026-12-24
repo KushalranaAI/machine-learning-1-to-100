@@ -2,8 +2,9 @@
 import Link from "next/link";
 import { useEffect, useMemo, useRef } from "react";
 import type { Place } from "@/app/design/world.js";
+import { PATH, PRODUCT } from "@/lib/brand";
 import { type Nav, allLessons, projectId } from "@/lib/nav";
-import { streak, useProgress } from "@/lib/progress";
+import { useProgress } from "@/lib/progress";
 import { useConnection } from "@/lib/ai/settings";
 import { useAI } from "./ai/AIProvider";
 import Mermaid from "./Mermaid";
@@ -89,7 +90,6 @@ export default function Dashboard({ nav }: { nav: Nav }) {
   const done = lessons.filter((l) => p.done[l.id]);
   const total = lessons.length;
   const minutes = done.reduce((n, l) => n + l.minutes, 0);
-  const s = streak(p);
   const projectsDone = nav.projects.filter((x) => p.done[projectId(x.slug)]).length;
 
   // "Up next": the first unfinished lessons at/after the one you touched last (so it follows you through the course)
@@ -110,7 +110,7 @@ export default function Dashboard({ nav }: { nav: Nav }) {
     .slice(0, 2);
   const nextLesson = resume ?? first ?? null;
 
-  // The world map: one stop per part, lit as its lessons are finished. Pip stands on the part holding the next unfinished lesson.
+  // The world map: one stop per part, filled as its lessons are finished. `here` is the part holding the next unfinished lesson.
   const places = useMemo<Place[]>(
     () => nav.sections.map((s) => ({ id: s.slug, title: s.title, href: `${BASE}/learn/${s.slug}${SLASH}`, done: s.lessons.filter((l) => p.done[`${s.slug}/${l.slug}`]).length, total: Math.max(1, s.lessons.length) })),
     [nav, p.done],
@@ -133,13 +133,13 @@ export default function Dashboard({ nav }: { nav: Nav }) {
     <div className="dashboard">
       <section className="hero">
         <div className="hero-copy">
-          <p className="eyebrow">{started ? "Welcome back" : "Open source · runs locally · from the maths up"}</p>
+          <p className="eyebrow">{PRODUCT} · {PATH}</p>
           <h1>
-            {started ? (pct >= 1 ? <>You finished the <em>whole course</em>.</> : <>Pick up where you <em>left off</em>.</>) : <>Learn machine learning by <em>building</em> it.</>}
+            {started ? (pct >= 1 ? <>You finished the <em>whole path</em>.</> : <>Pick up where you <em>left off</em>.</>) : <>Learn machine learning by <em>building</em> it.</>}
           </h1>
           <p className="lead">
             {started
-              ? `${done.length} of ${total} lessons done. ${s.current > 1 ? `${s.current}-day streak, keep it going.` : "A little every day beats a lot once."}`
+              ? `${done.length} of ${total} lessons done.`
               : "Every classical algorithm derived from its maths, written from scratch in Python, explored in interactive visuals and run on real data."}
           </p>
           <div className="row gap">
@@ -219,8 +219,7 @@ export default function Dashboard({ nav }: { nav: Nav }) {
       {started && (
         <section className="stats" aria-label="Your stats">
           <Stat icon="circle-check" label="Lessons completed" value={`${done.length} / ${total}`} />
-          <Stat icon="clock" label="Time invested" value={minutes >= 60 ? `${(minutes / 60).toFixed(1)} h` : `${minutes} min`} />
-          <Stat icon="flame" label="Day streak" value={`${s.current}`} hint={s.longest > s.current ? `Best: ${s.longest}` : undefined} />
+          <Stat icon="clock" label="Reading finished" value={minutes >= 60 ? `${(minutes / 60).toFixed(1)} h` : `${minutes} min`} />
           <Stat icon="rocket" label="Projects finished" value={`${projectsDone} / ${nav.projects.length}`} />
         </section>
       )}
@@ -229,7 +228,7 @@ export default function Dashboard({ nav }: { nav: Nav }) {
         <section className="ai-promo card">
           <span className="stat-icon accent"><Icon name="sparkles" size={20} /></span>
           <div>
-            <b>Add an AI tutor in one minute</b>
+            <b>Connect Ask AI in one minute</b>
             <p className="muted" style={{ margin: "2px 0 0" }}>
               Highlight any sentence, code block or visual and ask about it. Works with a free local model (Ollama) or your own Claude / OpenAI / Gemini key - stored only in this browser.
             </p>
@@ -258,7 +257,7 @@ export default function Dashboard({ nav }: { nav: Nav }) {
       )}
 
       <section>
-        <div className="section-head"><h2>Your roadmap</h2><span className="muted small">{nav.sections.length} parts, from linear algebra to reinforcement learning</span></div>
+        <div className="section-head"><h2>The path</h2><span className="muted small">{nav.sections.length} parts, from linear algebra to reinforcement learning</span></div>
         <div className="grid roadmap">
           {nav.sections.map((s) => {
             const d = s.lessons.filter((l) => p.done[`${s.slug}/${l.slug}`]).length;

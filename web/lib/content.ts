@@ -17,7 +17,7 @@ export type LessonMeta = {
   order: number;
   summary: string;
   level: string;
-  minutes: number;
+  minutes: number; // reading time, computed from the lesson text
   why: string;
   background: string;
   use_cases: string[];
@@ -53,7 +53,10 @@ function readDirs(dir: string): string[] {
     .sort();
 }
 
-function lessonMeta(section: string, slug: string, data: Record<string, unknown>): LessonMeta {
+/** Reading time from the prose word count at 220 words a minute (design/WRITING.md). Code blocks are not prose. */
+export const readMinutes = (md: string) => Math.max(1, Math.ceil(md.replace(/```[\s\S]*?```/g, " ").split(/\s+/).filter(Boolean).length / 220));
+
+function lessonMeta(section: string, slug: string, data: Record<string, unknown>, body: string): LessonMeta {
   return {
     section,
     slug,
@@ -61,7 +64,7 @@ function lessonMeta(section: string, slug: string, data: Record<string, unknown>
     order: Number(data.order ?? parseInt(slug, 10)),
     summary: String(data.summary ?? ""),
     level: String(data.level ?? "beginner"),
-    minutes: Number(data.minutes ?? 30),
+    minutes: readMinutes(body), // computed, never the typed `minutes:` in the frontmatter
     why: String(data.why ?? ""),
     background: String(data.background ?? ""),
     use_cases: asList(data.use_cases),
@@ -84,7 +87,8 @@ export function getSections(): Section[] {
       .map((slug) => {
         const file = path.join(CURRICULUM, section, slug, "README.md");
         if (!fs.existsSync(file)) return null;
-        return lessonMeta(section, slug, matter(fs.readFileSync(file, "utf8")).data);
+        const { data, content } = matter(fs.readFileSync(file, "utf8"));
+        return lessonMeta(section, slug, data, content);
       })
       .filter((l): l is LessonMeta => l !== null)
       .sort((a, b) => a.order - b.order);
@@ -109,7 +113,7 @@ export function getLesson(section: string, slug: string): Lesson | null {
   const file = path.join(dir, "README.md");
   if (!safeInside(CURRICULUM, file) || !fs.existsSync(file)) return null;
   const { data, content } = matter(fs.readFileSync(file, "utf8"));
-  return { ...lessonMeta(section, slug, data), body: content, dir: path.relative(ROOT, dir) };
+  return { ...lessonMeta(section, slug, data, content), body: content, dir: path.relative(ROOT, dir) };
 }
 
 export function flatLessons(): LessonMeta[] {

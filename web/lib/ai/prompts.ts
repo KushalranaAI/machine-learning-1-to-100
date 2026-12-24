@@ -14,7 +14,7 @@ export type PageContext = {
 
 export const GENERAL: PageContext = { key: "general", kind: "general", title: "Machine learning", text: "" };
 
-const BASE = `You are a patient, precise machine-learning tutor built into "Machine Learning 1 → 100", a hands-on course that implements classical ML from the math up in Python/NumPy (package "mlscratch") and C++.
+const BASE = `You are a patient, precise machine-learning tutor built into "Kuna Learn Machine Learning", a hands-on course that implements classical ML from the math up in Python/NumPy (package "mlscratch") and C++.
 
 How to answer:
 - Teach, don't just tell. Start with the intuition in one or two sentences, then the math or code if it helps.

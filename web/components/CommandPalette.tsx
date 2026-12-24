@@ -53,7 +53,7 @@ export default function CommandPalette({ nav }: { nav: Nav }) {
     const go = (href: string) => () => router.push(href);
     const pages: Item[] = [
       { id: "p-home", group: "Pages", title: "Dashboard", icon: "home", run: go("/") },
-      { id: "p-progress", group: "Pages", title: "My progress", icon: "trophy", keywords: "streak stats history", run: go("/progress") },
+      { id: "p-progress", group: "Pages", title: "My progress", icon: "trophy", keywords: "stats history", run: go("/progress") },
       { id: "p-lab", group: "Pages", title: "Interactive lab", icon: "flask", keywords: "visualisations widgets playground", run: go("/lab") },
       { id: "p-map", group: "Pages", title: "Algorithm map", icon: "map", keywords: "which algorithm choose compare", run: go("/map") },
       { id: "p-projects", group: "Pages", title: "Projects", icon: "rocket", run: go("/projects") },
@@ -86,7 +86,7 @@ export default function CommandPalette({ nav }: { nav: Nav }) {
       run: go(`/projects/${p.slug}`),
     }));
     const actions: Item[] = [
-      { id: "x-ai", group: "Actions", title: "Open AI tutor", sub: "Ctrl + /", icon: "sparkles", keywords: "ask chat help", run: () => ai.openPanel("chat") },
+      { id: "x-ai", group: "Actions", title: "Ask AI", sub: "Ctrl + /", icon: "sparkles", keywords: "ask chat help", run: () => ai.openPanel("chat") },
       { id: "x-ai-set", group: "Actions", title: "AI settings (connect Ollama, Claude, OpenAI, Gemini)", icon: "key", keywords: "api key model local", run: () => ai.openPanel("settings") },
       {
         id: "x-theme",
@@ -161,7 +161,7 @@ export default function CommandPalette({ nav }: { nav: Nav }) {
           <kbd>Esc</kbd>
         </div>
         <ul id="palette-list" className="palette-list" role="listbox" ref={list}>
-          {results.length === 0 && <li className="palette-empty">Nothing matches “{q}”. Try a shorter word, or ask the AI tutor.</li>}
+          {results.length === 0 && <li className="palette-empty">Nothing matches “{q}”. Try a shorter word, or use Ask AI.</li>}
           {results.map((it, i) => {
             const header = it.group !== lastGroup;
             lastGroup = it.group;
@@ -188,7 +188,7 @@ export default function CommandPalette({ nav }: { nav: Nav }) {
         <div className="palette-foot muted small">
           <span><kbd>↑</kbd><kbd>↓</kbd> move</span>
           <span><kbd>Enter</kbd> open</span>
-          <span><kbd>Ctrl</kbd>+<kbd>/</kbd> AI tutor</span>
+          <span><kbd>Ctrl</kbd>+<kbd>/</kbd> Ask AI</span>
         </div>
       </div>
     </div>

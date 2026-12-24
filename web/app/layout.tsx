@@ -6,16 +6,17 @@ import "./design/base.css";
 // If this path stops resolving, npm has merged the two copies: go back to "katex/dist/katex.min.css".
 import "../node_modules/rehype-katex/node_modules/katex/dist/katex.min.css";
 import "highlight.js/styles/github-dark-dimmed.css";
-import "./design/lantern.css"; // last: the shared Lantern skin
+import "./design/lantern.css"; // last: the shared Kuna Learn skin
 import type { Metadata, Viewport } from "next";
 import { connection } from "next/server";
 import AppShell from "@/components/AppShell";
+import { PATH, PRODUCT } from "@/lib/brand";
 import { getNav } from "@/lib/navdata";
 import { THEME_SCRIPT } from "@/lib/theme-script";
 
 export const metadata: Metadata = {
-  title: { default: "ML 1 → 100 · Kushal Rana", template: "%s · ML 1 → 100" },
-  description: "Learn machine learning by building it: every classical algorithm derived, written from scratch and run on real data. Part of Learn in Public.",
+  title: { default: `${PRODUCT} · ${PATH}`, template: `%s · ${PRODUCT} ${PATH}` },
+  description: "Learn machine learning by building it: every classical algorithm derived, written from scratch and run on real data. A Kuna Learn path.",
   authors: [{ name: "Kushal Rana", url: "https://kushalranaai.github.io/" }],
   creator: "Kushal Rana",
 };

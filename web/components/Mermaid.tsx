@@ -13,14 +13,14 @@ const PAD = 34; // horizontal padding + border of the frame
 
 const THEMES = {
   light: {
-    background: "#ffffff", mainBkg: "#eceeff", primaryColor: "#eceeff", primaryTextColor: "#161a2b", primaryBorderColor: "#6366f1",
-    secondaryColor: "#e5f6ec", tertiaryColor: "#f1f2f8", lineColor: "#6b7390", textColor: "#161a2b", nodeBorder: "#6366f1",
-    edgeLabelBackground: "#ffffff", clusterBkg: "#f6f7fb", clusterBorder: "#c7ccdc", titleColor: "#161a2b",
+    background: "#ffffff", mainBkg: "#f5f5f7", primaryColor: "#f5f5f7", primaryTextColor: "#1d1d1f", primaryBorderColor: "#8e8e93",
+    secondaryColor: "#ececf0", tertiaryColor: "#fafafc", lineColor: "#8e8e93", textColor: "#1d1d1f", nodeBorder: "#8e8e93",
+    edgeLabelBackground: "#ffffff", clusterBkg: "#fafafc", clusterBorder: "#d2d2d7", titleColor: "#1d1d1f",
   },
   dark: {
-    background: "#131722", mainBkg: "#222a4d", primaryColor: "#222a4d", primaryTextColor: "#eceff8", primaryBorderColor: "#8b93ff",
-    secondaryColor: "#173a2b", tertiaryColor: "#1a1f2d", lineColor: "#98a1b8", textColor: "#eceff8", nodeBorder: "#8b93ff",
-    edgeLabelBackground: "#131722", clusterBkg: "#1a1f2d", clusterBorder: "#38405a", titleColor: "#eceff8",
+    background: "#161617", mainBkg: "#2c2c2e", primaryColor: "#2c2c2e", primaryTextColor: "#f5f5f7", primaryBorderColor: "#8e8e93",
+    secondaryColor: "#1d1d1f", tertiaryColor: "#1d1d1f", lineColor: "#8e8e93", textColor: "#f5f5f7", nodeBorder: "#8e8e93",
+    edgeLabelBackground: "#161617", clusterBkg: "#1d1d1f", clusterBorder: "#3a3a3c", titleColor: "#f5f5f7",
   },
 } as const;
 
